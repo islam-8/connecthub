@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ app_name }} · ConnectHub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============ الشريط الجانبي ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="30" height="30">
+          <circle cx="20" cy="20" r="3" fill="var(--signal-cyan)"/>
+          <circle cx="20" cy="20" r="10" fill="none" stroke="var(--signal-cyan)" stroke-width="1.5" opacity="0.6"/>
+          <circle cx="20" cy="20" r="17" fill="none" stroke="var(--signal-cyan)" stroke-width="1.2" opacity="0.3"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>ConnectHub</strong>
+        <span>{{ app_name }}</span>
+      </div>
+    </div>
+
+    <nav class="nav" role="navigation" aria-label="أقسام التطبيق">
+      <button class="nav-item active" data-section="dashboard">
+        <span class="nav-icon" data-icon="dashboard"></span>
+        <span class="nav-label">لوحة التحكم</span>
+        <span class="nav-dot" id="dot-dashboard"></span>
+      </button>
+      <button class="nav-item" data-section="wifi">
+        <span class="nav-icon" data-icon="wifi"></span>
+        <span class="nav-label">الواي فاي</span>
+        <span class="nav-dot" id="dot-wifi"></span>
+      </button>
+      <button class="nav-item" data-section="bluetooth">
+        <span class="nav-icon" data-icon="bluetooth"></span>
+        <span class="nav-label">البلوتوث</span>
+        <span class="nav-dot" id="dot-bluetooth"></span>
+      </button>
+      <button class="nav-item" data-section="cellular">
+        <span class="nav-icon" data-icon="cellular"></span>
+        <span class="nav-label">الاتصال الخلوي</span>
+        <span class="nav-dot" id="dot-cellular"></span>
+      </button>
+      <button class="nav-item" data-section="satellite">
+        <span class="nav-icon" data-icon="satellite"></span>
+        <span class="nav-label">الاتصال الفضائي</span>
+        <span class="nav-dot" id="dot-satellite"></span>
+      </button>
+      <button class="nav-item" data-section="internet">
+        <span class="nav-icon" data-icon="internet"></span>
+        <span class="nav-label">الإنترنت</span>
+        <span class="nav-dot" id="dot-internet"></span>
+      </button>
+      <button class="nav-item" data-section="monitor">
+        <span class="nav-icon" data-icon="monitor"></span>
+        <span class="nav-label">مراقبة الشبكة</span>
+      </button>
+      <button class="nav-item" data-section="settings">
+        <span class="nav-icon" data-icon="settings"></span>
+        <span class="nav-label">الإعدادات</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="version-tag">ConnectHub v{{ version }}</span>
+    </div>
+  </aside>
+
+  <!-- ============ المحتوى الرئيسي ============ -->
+  <main class="main">
+
+    <header class="topbar">
+      <div class="topbar-title" id="section-title">لوحة التحكم</div>
+      <div class="topbar-actions">
+        <span class="clock" id="clock">--:--:--</span>
+        <button class="icon-btn" id="theme-toggle" title="تبديل المظهر" aria-label="تبديل المظهر الليلي/النهاري">
+          <span data-icon="theme"></span>
+        </button>
+        <button class="icon-btn" id="refresh-btn" title="تحديث الآن" aria-label="تحديث البيانات الآن">
+          <span data-icon="refresh"></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ===================== لوحة التحكم ===================== -->
+      <section class="section active" id="section-dashboard">
+        <div class="hero-sweep" aria-hidden="true"><div class="sweep-line"></div></div>
+
+        <div class="grid grid-5" id="overview-cards">
+          <!-- تُملأ ديناميكياً عبر JS -->
+        </div>
+
+        <div class="panel-row">
+          <div class="panel">
+            <div class="panel-head"><h3>حركة الشبكة الحية</h3><span class="chip" id="monitor-live-chip">مباشر</span></div>
+            <canvas id="dash-traffic-chart" height="140"></canvas>
+            <div class="chart-legend"><span><span class="legend-dot cyan"></span>استقبال ↓</span><span><span class="legend-dot amber"></span>إرسال ↑</span></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>معلومات النظام</h3></div>
+            <dl class="kv-list" id="system-info-list">
+              <div class="kv-row"><dt>اسم الجهاز</dt><dd>—</dd></div>
+              <div class="kv-row"><dt>النواة (Kernel)</dt><dd>—</dd></div>
+              <div class="kv-row"><dt>مدة التشغيل</dt><dd>—</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== الواي فاي ===================== -->
+      <section class="section" id="section-wifi">
+        <div class="panel status-panel" id="wifi-status-panel">
+          <div class="status-panel-main">
+            <span class="status-led" id="wifi-led"></span>
+            <div>
+              <h2 id="wifi-status-title">جارِ التحقق من الحالة…</h2>
+              <p class="muted" id="wifi-status-sub">—</p>
+            </div>
+          </div>
+          <div class="status-panel-actions">
+            <button class="btn btn-ghost" id="wifi-disconnect-btn">قطع الاتصال</button>
+            <button class="btn btn-ghost" id="wifi-toggle-radio">إيقاف الواي فاي</button>
+            <button class="btn btn-primary" id="wifi-scan-btn">فحص الشبكات</button>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel">
+            <div class="panel-head"><h3>الشبكات المتوفرة</h3><span class="muted" id="wifi-scan-count"></span></div>
+            <div class="list" id="wifi-network-list">
+              <p class="empty-state">اضغط «فحص الشبكات» لعرض الشبكات القريبة</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>الشبكات المحفوظة</h3></div>
+            <div class="list" id="wifi-saved-list">
+              <p class="empty-state">جارِ التحميل…</p>
+            </div>
+            <div class="panel-head sub"><h3>نقطة اتصال (Hotspot)</h3></div>
+            <div class="form-row">
+              <input type="text" id="hotspot-ssid" placeholder="اسم نقطة الاتصال" value="ConnectHub-Hotspot">
+              <input type="text" id="hotspot-password" placeholder="كلمة المرور (٨ أحرف فأكثر)" value="connecthub123">
+              <button class="btn btn-secondary" id="hotspot-create-btn">تفعيل نقطة الاتصال</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== البلوتوث ===================== -->
+      <section class="section" id="section-bluetooth">
+        <div class="panel status-panel" id="bt-status-panel">
+          <div class="status-panel-main">
+            <span class="status-led" id="bt-led"></span>
+            <div>
+              <h2 id="bt-status-title">جارِ التحقق من الحالة…</h2>
+              <p class="muted" id="bt-status-sub">—</p>
+            </div>
+          </div>
+          <div class="status-panel-actions">
+            <button class="btn btn-ghost" id="bt-toggle-power">إيقاف البلوتوث</button>
+            <button class="btn btn-primary" id="bt-scan-btn">فحص الأجهزة (٨ ثوانٍ)</button>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel">
+            <div class="panel-head"><h3>أجهزة مكتشَفة</h3></div>
+            <div class="list" id="bt-discovered-list">
+              <p class="empty-state">اضغط «فحص الأجهزة» للبحث عن أجهزة قريبة</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>أجهزة مقترنة</h3></div>
+            <div class="list" id="bt-paired-list">
+              <p class="empty-state">جارِ التحميل…</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== الاتصال الخلوي ===================== -->
+      <section class="section" id="section-cellular">
+        <div class="panel status-panel" id="cellular-status-panel">
+          <div class="status-panel-main">
+            <span class="status-led" id="cellular-led"></span>
+            <div>
+              <h2 id="cellular-status-title">جارِ البحث عن مودم…</h2>
+              <p class="muted" id="cellular-status-sub">—</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel">
+            <div class="panel-head"><h3>معلومات الشبكة</h3></div>
+            <dl class="kv-list" id="cellular-info-list">
+              <div class="kv-row"><dt>المشغّل</dt><dd>—</dd></div>
+              <div class="kv-row"><dt>نوع الشبكة</dt><dd>—</dd></div>
+              <div class="kv-row"><dt>قوة الإشارة</dt><dd>—</dd></div>
+            </dl>
+            <div class="signal-meter" id="cellular-signal-meter">
+              <div class="signal-bar" data-level="1"></div>
+              <div class="signal-bar" data-level="2"></div>
+              <div class="signal-bar" data-level="3"></div>
+              <div class="signal-bar" data-level="4"></div>
+              <div class="signal-bar" data-level="5"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>بيانات الجوال</h3></div>
+            <div class="form-row">
+              <input type="text" id="cellular-apn" placeholder="نقطة الوصول APN (مثال: internet)">
+              <button class="btn btn-primary" id="cellular-connect-btn">تفعيل البيانات</button>
+              <button class="btn btn-ghost" id="cellular-disconnect-btn">إيقاف</button>
+            </div>
+            <div class="panel-head sub"><h3>رسالة نصية جديدة</h3></div>
+            <div class="form-row">
+              <input type="text" id="sms-number" placeholder="رقم الهاتف">
+              <input type="text" id="sms-text" placeholder="نص الرسالة">
+              <button class="btn btn-secondary" id="sms-send-btn">إرسال</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== الاتصال الفضائي ===================== -->
+      <section class="section" id="section-satellite">
+        <div class="panel status-panel" id="sat-status-panel">
+          <div class="status-panel-main">
+            <span class="status-led" id="sat-led"></span>
+            <div>
+              <h2 id="sat-status-title">جارِ التحقق من gpsd…</h2>
+              <p class="muted" id="sat-status-sub">—</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel">
+            <div class="panel-head"><h3>مخطط الأقمار الصناعية (الزاوية والارتفاع)</h3></div>
+            <div class="sky-view-wrap">
+              <svg id="sky-view" viewBox="0 0 300 300" role="img" aria-label="مخطط قطبي لمواقع الأقمار الصناعية"></svg>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>بيانات الموقع</h3></div>
+            <dl class="kv-list" id="sat-position-list">
+              <div class="kv-row"><dt>خط العرض</dt><dd>—</dd></div>
+              <div class="kv-row"><dt>خط الطول</dt><dd>—</dd></div>
+              <div class="kv-row"><dt>الارتفاع</dt><dd>—</dd></div>
+              <div class="kv-row"><dt>السرعة</dt><dd>—</dd></div>
+              <div class="kv-row"><dt>أقمار مستخدَمة</dt><dd>—</dd></div>
+            </dl>
+            <div class="panel-head sub"><h3>قائمة الأقمار</h3></div>
+            <div class="list" id="sat-list">
+              <p class="empty-state">لا توجد بيانات بعد</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== الإنترنت ===================== -->
+      <section class="section" id="section-internet">
+        <div class="panel status-panel" id="net-status-panel">
+          <div class="status-panel-main">
+            <span class="status-led" id="net-led"></span>
+            <div>
+              <h2 id="net-status-title">جارِ التحقق من الاتصال…</h2>
+              <p class="muted" id="net-status-sub">—</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-3">
+          <div class="panel">
+            <div class="panel-head"><h3>اختبار السرعة</h3></div>
+            <div class="speedtest-gauges">
+              <div class="gauge"><span class="gauge-value" id="speed-download">—</span><span class="gauge-label">تنزيل Mbps</span></div>
+              <div class="gauge"><span class="gauge-value" id="speed-upload">—</span><span class="gauge-label">رفع Mbps</span></div>
+              <div class="gauge"><span class="gauge-value" id="speed-ping">—</span><span class="gauge-label">البينغ ms</span></div>
+            </div>
+            <button class="btn btn-primary btn-block" id="speedtest-btn">بدء اختبار السرعة</button>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>اختبار البينغ</h3></div>
+            <div class="form-row">
+              <input type="text" id="ping-host" placeholder="8.8.8.8" value="8.8.8.8">
+              <button class="btn btn-secondary" id="ping-btn">تنفيذ</button>
+            </div>
+            <pre class="output-box" id="ping-output">—</pre>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>بحث DNS</h3></div>
+            <div class="form-row">
+              <input type="text" id="dns-domain" placeholder="example.com">
+              <button class="btn btn-secondary" id="dns-btn">تنفيذ</button>
+            </div>
+            <pre class="output-box" id="dns-output">—</pre>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>تتبع المسار (Traceroute)</h3></div>
+          <div class="form-row">
+            <input type="text" id="trace-host" placeholder="8.8.8.8" value="8.8.8.8">
+            <button class="btn btn-secondary" id="trace-btn">تنفيذ</button>
+          </div>
+          <pre class="output-box" id="trace-output">—</pre>
+        </div>
+      </section>
+
+      <!-- ===================== مراقبة الشبكة ===================== -->
+      <section class="section" id="section-monitor">
+        <div class="panel">
+          <div class="panel-head"><h3>حركة البيانات الحية لكل واجهة</h3></div>
+          <canvas id="monitor-chart" height="160"></canvas>
+          <div class="chart-legend"><span><span class="legend-dot cyan"></span>استقبال ↓</span><span><span class="legend-dot amber"></span>إرسال ↑</span></div>
+        </div>
+        <div class="panel-row">
+          <div class="panel">
+            <div class="panel-head"><h3>الواجهات الشبكية</h3></div>
+            <div class="table-wrap">
+              <table class="data-table" id="interfaces-table">
+                <thead><tr><th>الواجهة</th><th>استقبال ↓</th><th>إرسال ↑</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>الاتصالات النشطة</h3></div>
+            <div class="table-wrap">
+              <table class="data-table" id="connections-table">
+                <thead><tr><th>البروتوكول</th><th>محلي</th><th>بعيد</th><th>الحالة</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== الإعدادات ===================== -->
+      <section class="section" id="section-settings">
+        <div class="panel">
+          <div class="panel-head"><h3>الإعدادات العامة</h3></div>
+          <div class="settings-row">
+            <div>
+              <strong>وضع العرض</strong>
+              <p class="muted">فاتح أو داكن — يُحفظ تلقائياً</p>
+            </div>
+            <button class="btn btn-secondary" id="settings-theme-btn">تبديل المظهر</button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <strong>فاصل التحديث التلقائي</strong>
+              <p class="muted">عدد الثواني بين كل تحديث للبيانات الحية</p>
+            </div>
+            <select id="refresh-interval-select">
+              <option value="3000">٣ ثوانٍ</option>
+              <option value="5000" selected>٥ ثوانٍ</option>
+              <option value="10000">١٠ ثوانٍ</option>
+              <option value="30000">٣٠ ثانية</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <div>
+              <strong>جدار الحماية</strong>
+              <p class="muted" id="firewall-status-text">جارِ التحقق…</p>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>حول التطبيق</h3></div>
+          <p class="muted">
+            ConnectHub هو مركز تحكم موحّد لإدارة كل قنوات الاتصال على نظام لينكس: الواي فاي والبلوتوث
+            عبر NetworkManager و BlueZ، الاتصال الخلوي عبر ModemManager، والاتصال الفضائي (الأقمار الصناعية)
+            عبر gpsd. جميع العمليات تُنفَّذ محلياً على جهازك ولا تُرسَل أي بيانات إلى خوادم خارجية.
+          </p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Environment & logs
+.env
+*.log
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/

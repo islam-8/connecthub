@@ -1,0 +1,35 @@
+; ==============================================================================
+; ConnectHub — قالب خدمة systemd (اختياري)
+; لتشغيل التطبيق تلقائياً في الخلفية عند بدء تشغيل النظام.
+;
+; خطوات التفعيل:
+;   1) عدّل REPLACE_WITH_PATH أدناه إلى المسار الكامل لمجلد connecthub
+;      (نفّذ: pwd  داخل مجلد المشروع لمعرفة المسار)
+;   2) عدّل REPLACE_WITH_USER إلى اسم المستخدم الذي شغّل ./install.sh
+;      (نفّذ: whoami  لمعرفة اسمك)
+;   3) انسخ الملف:
+;        sudo cp connecthub.service.template /etc/systemd/system/connecthub.service
+;   4) عدّل النسخة في /etc/systemd/system/connecthub.service بنفس القيم أعلاه
+;   5) فعّل الخدمة:
+;        sudo systemctl daemon-reload
+;        sudo systemctl enable --now connecthub
+;   6) لمتابعة السجلات:
+;        journalctl -u connecthub -f
+; ==============================================================================
+
+[Unit]
+Description=ConnectHub - Comprehensive Linux Connectivity Manager
+After=network.target NetworkManager.service bluetooth.service
+
+[Service]
+Type=simple
+User=REPLACE_WITH_USER
+WorkingDirectory=REPLACE_WITH_PATH
+ExecStart=REPLACE_WITH_PATH/venv/bin/python3 REPLACE_WITH_PATH/app.py
+Restart=on-failure
+RestartSec=5
+Environment=CONNECTHUB_HOST=127.0.0.1
+Environment=CONNECTHUB_PORT=5757
+
+[Install]
+WantedBy=multi-user.target
